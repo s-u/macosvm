@@ -1,5 +1,8 @@
 ## NEWS
 
+### 0.2-4 (under development)
+* use default handlers after clean-up instad of the installed ones since non-interactive shells may start with SIGINT ignored, which would leave the VM running after clean-up. We still leave SIGHUP ignored if that was the intention (i.e., allow `nohup`).
+
 ### 0.2-3
 * added `--pid-file <path>` argument which writes the process id (pid) of the `macosvm` process into the specified file path before starting the VM and removes it on exit, making it easier to track running VMs if desired.
 
