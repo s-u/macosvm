@@ -329,18 +329,13 @@ static void cleanup() {
 
 #include <signal.h>
 
-static sig_t orig_INT;
-static sig_t orig_TERM;
-static sig_t orig_KILL;
-static sig_t orig_ABRT;
-
 static void sig_handler(int sig) {
     cleanup();
-    /* restore original behavior */
-    signal(sig, (sig == SIGINT) ? orig_INT :
-          ((sig == SIGTERM) ? orig_TERM :
-           ((sig == SIGKILL) ? orig_KILL :
-            ((sig == SIGABRT) ? orig_ABRT : SIG_DFL))));
+    /* Terminate with the default action. We must not restore the inherited
+       handler: non-interactive shells start background jobs with
+       SIGINT ignored, so re-raising would be a no-op and the VM would keep
+       running after its ephemeral clones have already been unlinked. */
+    signal(sig, SIG_DFL);
     raise(sig);
 }
 
@@ -353,10 +348,13 @@ static void setup_unlink_handling() {
     /* regular termination */
     atexit(cleanup);
     /* signal termination */
-    orig_INT = signal(SIGINT, sig_handler);
-    orig_TERM= signal(SIGTERM, sig_handler);
-    orig_KILL= signal(SIGKILL, sig_handler);
-    orig_ABRT= signal(SIGABRT, sig_handler);
+    /* (SIGKILL cannot be caught, so it is not listed) */
+    signal(SIGINT, sig_handler);
+    signal(SIGTERM, sig_handler);
+    signal(SIGABRT, sig_handler);
+    /* respect an ignored SIGHUP (e.g. nohup), otherwise clean up on hangup */
+    if (signal(SIGHUP, sig_handler) == SIG_IGN)
+        signal(SIGHUP, SIG_IGN);
 
     unlink_handling_active = 1;
 }
