@@ -2,7 +2,7 @@
 
 #import "VMInstance.h"
 
-static const char *version = "0.2-3";
+static const char *version = "0.2-4";
 
 @interface App : NSObject <NSApplicationDelegate, NSWindowDelegate, VZVirtualMachineDelegate> {
 @public
