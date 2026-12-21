@@ -196,7 +196,7 @@
 }
 
 - (void) setSpawnScript: (NSString*) script {
-    spawnScript = [script retain];
+    spawnScript = [script copy];
 }
 
 - (void) addNetwork: (NSString*) type interface: (NSString*) iface {
