@@ -190,7 +190,7 @@
             networks = @[nn];
         else {
             NSMutableArray *ma = [NSMutableArray arrayWithObject: nn];
-            networks = [ma arrayByAddingObjectsFromArray:[networks subarrayWithRange: NSMakeRange(1, [ma count] - 1)]];
+            networks = [ma arrayByAddingObjectsFromArray:[networks subarrayWithRange: NSMakeRange(1, [networks count] - 1)]];
         }
     } else [self addNetwork: @"nat" mac:mac];
 }
